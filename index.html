@@ -834,7 +834,9 @@ let tab=0,dexPack=0;
 function renderDex(){
   const P=PACKS[dexPack],n=ownedPack(dexPack);$('dexTot').innerHTML=`${n} / ${P.total}<small>収集率 ${(n/P.total*100).toFixed(1)}%</small>`;
   $('pseg').hidden=PACKS.length<2;$('pseg').innerHTML=PACKS.map((Q,i)=>`<button class="${i===dexPack?'on':''}" data-p="${i}" aria-pressed="${i===dexPack}">${i===1?CANDY:PRISM}<span>${Q.short}<small>${ownedPack(i)} / ${Q.total}</small></span></button>`).join('');
-  $('dexStats').innerHTML=`<span>全パック <b>${ownedTotal()}</b> / ${CARDS.length} 種</span><span>累計開封 <b>${S.totalCards.toLocaleString()}</b> 枚</span><span>10連 <b>${S.totalPacks.toLocaleString()}</b> 回</span>`;
+  // このパックでめくった枚数 = このパックのカードの入手枚数の合計（1枚めくるごとに1増えるため）
+  const pulled=CARDS.reduce((t,c)=>t+(c.pk===dexPack&&S.cards[c.id]?S.cards[c.id].n:0),0);
+  $('dexStats').innerHTML=`<span>開封 <b>${pulled.toLocaleString()}</b> 枚</span><span>10連 <b>${Math.floor(pulled/10).toLocaleString()}</b> 回</span>`;
   $('tabs').innerHTML=RAR.map((r,i)=>`<button class="tab${i===tab?' on':''}" data-r="${r.k}" data-i="${i}"><b>${r.k}</b><span>${ownedCount(dexPack,i)}/${P.counts[i]}</span></button>`).join('');
   const list=BY_P[dexPack][tab],all=ownedCount(dexPack,tab)===list.length;
   $('grid').innerHTML=(all?`<div class="done">★ ${RAR[tab].k} コンプリート！</div>`:'')+list.map(c=>{const o=owned(c.id);return cardHTML(c,{own:!!o,count:o?o.n:0,lazy:true})}).join('');
